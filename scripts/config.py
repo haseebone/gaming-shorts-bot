@@ -34,10 +34,10 @@ VIDEO_WIDTH = 1080
 VIDEO_HEIGHT = 1920
 # Hard cap = the maximum YouTube Shorts length. Scripts are written to fill
 # up to this when the story is rich enough (never truncating a good answer).
-MAX_DURATION_SECONDS = 180
+MAX_DURATION_SECONDS = 60
 # Comfortable target length for a typical news short. Longer, richer stories
 # can go all the way up to MAX_DURATION_SECONDS.
-TARGET_DURATION_SECONDS = 75
+TARGET_DURATION_SECONDS = 42
 
 # Background music volume relative to the voiceover (0.0-1.0). Kept low
 # so it never competes with narration -- just adds energy underneath it.
@@ -86,7 +86,7 @@ STATE_FILE = "state/posted_links.json"  # tracks which stories were already made
 
 # Title-card: a ~2.5s branded opening with the story title, so sound-off
 # viewers instantly know what the video is about (big retention win).
-TITLE_CARD_SECONDS = 2.5
+TITLE_CARD_SECONDS = 1.0
 TITLE_CARD_BRAND = "GAMING NEWS"
 
 # Thumbnail upload is attempted but never fatal -- it needs a verified
