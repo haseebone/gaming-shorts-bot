@@ -21,7 +21,7 @@ import requests
 from graphics import is_tournament_story
 
 WORDS_PER_SECOND = 2.6  # rough average speaking pace
-MAX_WORDS = int(170 * WORDS_PER_SECOND)  # ~442 words -> up to ~170s short
+MAX_WORDS = int(42 * WORDS_PER_SECOND)  # ~109 words -> ~42s short
 
 # ---------------------------------------------------------------------------
 # Scroll-stopping opening hooks (pattern-interrupt openers). These are the
@@ -37,6 +37,8 @@ NEWS_HOOKS = [
     "Wait for it, this is big —",
     "Here's what everyone's about to be talking about —",
     "This just hit the wire —",
+    "Stop scrolling, because —",
+    "This is the one story you need today —",
 ]
 RESULT_HOOKS = [
     "The final result is in —",
@@ -82,15 +84,15 @@ Title: {title}
 Summary: {summary}
 
 Retention rules:
-- FIRST SENTENCE must be a scroll-stopping hook: a short, punchy pattern \
-interrupt ("Wait for it...", "You won't believe this...", "This is huge...") \
-that raises a question or stakes. Never start with "Today we'll talk about".
+- FIRST SENTENCE must be a scroll-stopping hook: UNDER 9 WORDS, punchy, raises \
+a question or stakes ("Wait for it...", "You won't believe this..."). Never start \
+with "Today we'll talk about".
 - Talk directly to the viewer using "you".
 - Structure: hook -> what happened (who/what/why, chronological, no invented \
 facts) -> why it matters -> quick takeaway.
 - If the story mentions a number, stat, or score, put it up front in the hook.
-- Keep it 130-260 words (roughly 50-100 seconds). Richer stories may go up to \
-~420 words (~160s) but never pad.
+- Keep it 85-120 words (roughly 33-45 seconds). Richer stories may go up to \
+~150 words (~58s) but never pad.
 - End with ONE short CTA to follow the channel.
 
 Respond with ONLY a JSON object, nothing else:
