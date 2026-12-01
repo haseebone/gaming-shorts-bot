@@ -63,7 +63,7 @@ TTS_RATE = "+8%"
 # Offline neural fallback voice (used if edge-tts is down). Downloaded by
 # the workflow into this path before the pipeline runs -- see
 # .github/workflows/daily-upload.yml.
-PIPER_MODEL_PATH = "voices/en_US-lessac-medium.onnx"
+PIPER_MODEL_PATH = "voices/en_US-libritts_r-medium.onnx"
 
 # YouTube upload metadata targeting a US audience.
 YOUTUBE_CATEGORY_ID = "20"  # Gaming
