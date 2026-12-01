@@ -34,9 +34,9 @@ def assemble(background_path: str, audio_path: str, srt_path: str, output_path: 
     # readable and eye-catching than small plain subtitle text, which is
     # one of the biggest silent killers of watch time on Shorts.
     caption_style = (
-        "FontName=Arial,FontSize=34,Bold=1,PrimaryColour=&HFFFFFF&,"
+        "FontName=Arial,FontSize=46,Bold=1,PrimaryColour=&HFFFFFF&,"
         "OutlineColour=&H000000&,BackColour=&H80000000&,"
-        "BorderStyle=4,Outline=1,Shadow=0,Alignment=2,MarginV=230"
+        "BorderStyle=4,Outline=2,Shadow=gen,Alignment=2,MarginV=460"
     )
 
     if background_path.lower().endswith((".png", ".jpg", ".jpeg")):
