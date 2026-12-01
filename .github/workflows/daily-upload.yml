@@ -55,11 +55,11 @@ jobs:
         working-directory: scripts
         run: |
           mkdir -p voices
-          if [ ! -f voices/en_US-lessac-medium.onnx ]; then
-            curl -L -o voices/en_US-lessac-medium.onnx \
-              https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
-            curl -L -o voices/en_US-lessac-medium.onnx.json \
-              https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+          if [ ! -f voices/en_US-libritts_r-medium.onnx ]; then
+            curl -L -o voices/en_US-libritts_r-medium.onnx \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-libritts_r-medium.onnx
+            curl -L -o voices/en_US-libritts_r-medium.onnx.json \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-libritts_r-medium.onnx.json
           fi
 
       - name: Download background music (free, public-domain CC0 tracks)
@@ -93,6 +93,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: python main.py
 
       - name: Save "already posted" state back to the repo
