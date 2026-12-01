@@ -45,7 +45,7 @@ def _write_estimated_srt(text: str, audio_duration_seconds: float, srt_path: str
     """Splits the script into ~6-word caption chunks spread evenly across
     the audio's actual duration (measured via ffprobe elsewhere)."""
     words = text.split()
-    chunk_size = 6
+    chunk_size = 3
     chunks = [" ".join(words[i:i + chunk_size]) for i in range(0, len(words), chunk_size)]
     if not chunks:
         chunks = [text]
