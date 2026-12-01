@@ -107,8 +107,14 @@ jobs:
           if [ -n "$(git status --porcelain scripts/state)" ]; then
             git add scripts/state
             git commit -m "Update posted-stories state [skip ci]"
-            git pull --rebase origin main || true
-            git push
+            # Robust against race-condition rebase conflicts.
+            if git pull --rebase origin main; then
+              git push
+            else
+              echo "[state] rebase conflict detected -- aborting rebase and pushing local state"
+              git rebase --abort || true
+              git push origin main || true
+            fi
           else
             echo "No state changes to commit."
           fi
