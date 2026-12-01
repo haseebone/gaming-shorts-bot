@@ -47,11 +47,10 @@ RESULT_HOOKS = [
     "You won't believe the final score —",
     "Massive upset or expected win? Here's what went down —",
 ]
-CTAS = [
-    "Follow for daily gaming news.",
-    "Follow so you never miss a story.",
-    "Hit follow for more every day.",
-    "New video every single day — follow so you don't miss it.",
+LOOP_ENDINGS = [
+    "And that is the story everyone is about to talk about — now you're in on it. Rewatch it and you'll catch it every time.",
+    "That's the big news from the top, now you know the full story. Watch it again — the details are in the numbers.",
+    "And that brings us right back to where we started. Watch it once more and watch how the pieces line up.",
 ]
 
 # ---------------------------------------------------------------------------
@@ -93,7 +92,9 @@ facts) -> why it matters -> quick takeaway.
 - If the story mentions a number, stat, or score, put it up front in the hook.
 - Keep it 85-120 words (roughly 33-45 seconds). Richer stories may go up to \
 ~150 words (~58s) but never pad.
-- End with ONE short CTA to follow the channel.
+- End with ONE short line that loops back to your opening hook (reconnects to
+the first line), so the Short loops naturally. Never end with a "subscribe/buy/
+follow my channel" line.
 
 Respond with ONLY a JSON object, nothing else:
 {{
@@ -158,8 +159,8 @@ def _template_script(story: dict) -> str:
     hooks = RESULT_HOOKS if is_tournament_story(story) else NEWS_HOOKS
     hook = random.choice(hooks)
     body = summary if summary else "Here's what's happening."
-    cta = random.choice(CTAS)
-    full = f"{hook} {title}. {body} {cta}"
+    ending = random.choice(LOOP_ENDINGS)
+    full = f"{hook} {title}. {body} {ending}"
     return _truncate_words(full, MAX_WORDS)
 
 
