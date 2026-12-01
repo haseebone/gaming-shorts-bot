@@ -153,37 +153,6 @@ def _call_gemini(title: str, summary: str) -> str | None:
     return None
 
 
-def _call_groq(title: str, summary: str) -> str | None:
-    """Free fallback when Gemini is down/rate-limited (GroqCloud, 200K
-    tokens/day free, no card). Only used if GROQ_API_KEY is set."""
-    api_key = os.environ.get("GROQ_API_KEY")
-    if not api_key:
-        return None
-    prompt = GEMINI_PROMPT_TEMPLATE.format(title=title, summary=summary)
-    try:
-        resp = requests.post(
-            "https://api.groq.com/openai/v1/chat/completions",
-            headers={"Authorization": "Bearer " + api_key},
-            json={"model": "openai/gpt-oss-20b",
-                  "messages": [{"role": "user", "content": prompt}],
-                  "temperature": 0.8},
-            timeout=60,
-        )
-        if resp.status_code != 200:
-            print("[script] Groq " + str(resp.status_code))
-            return None
-        text = resp.json()["choices"][0]["message"]["content"].strip()
-        text = re.sub(r"^```(?:json)?\\s*|\\s*```$", "", text, flags=re.MULTILINE).strip()
-        data = json.loads(text)
-        script = str(data.get("script", "")).strip()
-        if script:
-            print("[script] Used Groq (fallback)")
-            return script
-        return None
-    except Exception as e:
-        print(f"[script] Groq fallback failed: {e}")
-        return None
-
 def _template_script(story: dict) -> str:
     title = story["title"]
     summary = _first_n_sentences(story["summary"], 3)
@@ -196,14 +165,11 @@ def _template_script(story: dict) -> str:
 
 
 def build_script(story: dict) -> str:
-    """Try free Gemini, then free Groq, then template fallback."""
+    """Try free Gemini for a retention-optimized script; fall back to template."""
     gemini_script = _call_gemini(story["title"], story.get("summary", ""))
     if gemini_script:
         print("[script] Used Gemini")
         return gemini_script
-    groq_script = _call_groq(story["title"], story.get("summary", ""))
-    if groq_script:
-        return groq_script
     print("[script] Used template fallback")
     return _template_script(story)
 
