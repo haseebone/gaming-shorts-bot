@@ -59,21 +59,13 @@ def process_story(story: dict, index: int, upload: bool = True):
     else:
         print(f"[{index}] No background music found -- rendering without it")
 
-    # Branded title card (optional, never fatal).
-    try:
-        make_title_card_clip(story["title"], title_card_path)
-        print(f"[{index}] Title card generated")
-    except Exception as e:
-        print(f"[{index}] Title card failed ({e}), continuing without it")
-        title_card_path = None
-
-    # Branded end card (optional, never fatal).
-    try:
-        make_end_card_clip(end_card_path, duration_seconds=3.0)
-        print(f"[{index}] End card generated")
-    except Exception as e:
-        print(f"[{index}] End card failed ({e}), continuing without it")
-        end_card_path = None
+    # Title card + end bumper are DISABLED (Dec 2026 research):
+    # a title card at frame 1 costs the swipe (kills avg view duration / VVSA),
+    # and an end bumper breaks the end->start loop (loops = free replays since
+    # March 2025). We open directly on b-roll + the hook line, and the designed
+    # card is still produced as the upload thumbnail below.
+    title_card_path = None
+    end_card_path = None
 
     assemble(bg_path, audio_path, srt_path, final_path, music_path=music_path,
              title_card_path=title_card_path, end_card_path=end_card_path)
