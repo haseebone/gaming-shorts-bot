@@ -57,9 +57,9 @@ jobs:
           mkdir -p voices
           if [ ! -f voices/en_US-libritts_r-medium.onnx ]; then
             curl -L -o voices/en_US-libritts_r-medium.onnx \
-              https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-libritts_r-medium.onnx
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/libritts_r/medium/en_US-libritts_r-medium.onnx
             curl -L -o voices/en_US-libritts_r-medium.onnx.json \
-              https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-libritts_r-medium.onnx.json
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/libritts_r/medium/en_US-libritts_r-medium.onnx.json
           fi
 
       - name: Download background music (free, public-domain CC0 tracks)
