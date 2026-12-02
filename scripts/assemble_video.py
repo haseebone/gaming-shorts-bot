@@ -36,8 +36,13 @@ def assemble(background_path: str, audio_path: str, srt_path: str, output_path: 
     caption_style = (
         "FontName=Arial,FontSize=46,Bold=1,PrimaryColour=&HFFFFFF&,"
         "OutlineColour=&H000000&,BackColour=&H80000000&,"
-        "BorderStyle=4,Outline=2,Shadow=gen,Alignment=2,MarginV=460"
+        "BorderStyle=4,Outline=2,Shadow=0,Alignment=2,MarginV=460"
     )
+    # Prefer a kinetic-lite .ass caption file (word-pop highlight) when one exists,
+    # otherwise fall back to the classic burned-in .srt.
+    ass_path = srt_path.rsplit(".", 1)[0] + ".ass"
+    if os.path.exists(ass_path):
+        srt_path = ass_path
 
     if background_path.lower().endswith((".png", ".jpg", ".jpeg")):
         video_input = ["-loop", "1", "-i", background_path]
@@ -52,7 +57,7 @@ def assemble(background_path: str, audio_path: str, srt_path: str, output_path: 
         f"[0:v]scale={config.VIDEO_WIDTH}:{config.VIDEO_HEIGHT}:force_original_aspect_ratio=increase,"
         f"crop={config.VIDEO_WIDTH}:{config.VIDEO_HEIGHT},"
         f"eq=saturation=1.18:contrast=1.06,"
-        f"subtitles={srt_path}:force_style='{caption_style}'[vout]"
+        f"subtitles={srt_path}[vout]"
     )
 
     if music_path:
