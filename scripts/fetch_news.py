@@ -143,8 +143,13 @@ def get_fresh_stories(limit: int):
         return score
 
     candidates.sort(key=_hot_score, reverse=True)
-    # tie-break: newest first among equal scores
-    candidates.sort(key=lambda c: _hot_score(c) * 1000 + (c["published"] or 0), reverse=True)
+    # tie-break: newest first among equal scores. Convert struct_time to a
+    # numeric epoch timestamp so the addition is valid.
+    def _published_epoch(c):
+        p = c["published"]
+        return time.mktime(p) if p else 0
+
+    candidates.sort(key=lambda c: _hot_score(c) * 1000 + _published_epoch(c), reverse=True)
 
     chosen = candidates[:limit]
     for c in chosen:
