@@ -41,6 +41,61 @@ def _ms_to_srt_time(ms: float) -> str:
     return f"{hours:02}:{minutes:02}:{seconds:02},{millis:03}"
 
 
+def _write_kinetic_ass(text: str, audio_duration_seconds: float, ass_path: str):
+    """Write a kinetic-lite .ass caption file: each chunk pops one active word in
+    bright yellow as the line is spoken (the 'word-by-word highlight' pattern that
+    dominates Shorts retention). Cheap to render with libass inside ffmpeg and
+    needs no extra software."""
+    words = text.split()
+    chunk_size = 3
+    chunks = [" ".join(words[i:i + chunk_size]) for i in range(0, len(words), chunk_size)]
+    if not chunks:
+        chunks = [text]
+    per_chunk = audio_duration_seconds / len(chunks)
+
+    header = (
+        "[Script Info]\n"
+        "ScriptType: v4.00+\n"
+        "PlayResX: 1080\n"
+        "PlayResY: 1920\n"
+        "WrapStyle: 2\n"
+        "ScaledBorderAndShadow: yes\n"
+        "\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        "Style: Kinetic,Arial,46,&H00FFFFFF,&H00000000,&H00101010,&H96000000,-1,0,0,0,100,100,0,0,1,2.5,0,2,80,80,230,1\n"
+        "\n"
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    )
+
+    def _ts(t):
+        hh = int(t // 3600); mm = int((t % 3600) // 60); ss = int(t % 60); cs = int((t - int(t)) * 100)
+        return f"{hh}:{mm:02d}:{ss:02d}.{cs:02d}"
+
+    events = []
+    for i, chunk in enumerate(chunks):
+        start = i * per_chunk
+        end = (i + 1) * per_chunk
+        # split chunk into words; active word = 2nd word (or 1st) pops yellow
+        ws = chunk.split()
+        active_idx = 1 if len(ws) > 1 else 0
+        parts = []
+        for j, w in enumerate(ws):
+            if j == active_idx:
+                parts.append(r"{\c&H00D9FF&\b1}" + w + r"{\c&H00FFFFFF&\b1}")
+            else:
+                parts.append(w)
+        text_line = " ".join(parts)
+        events.append(
+            f"Dialogue: 0,{_ts(start)},{_ts(end)},Kinetic,,0,0,0,,{text_line}"
+        )
+
+    with open(ass_path, "w", encoding="utf-8") as f:
+        f.write(header + "\n".join(events) + "\n")
+    return ass_path
+
+
 def _write_estimated_srt(text: str, audio_duration_seconds: float, srt_path: str):
     """Splits the script into ~6-word caption chunks spread evenly across
     the audio's actual duration (measured via ffprobe elsewhere)."""
