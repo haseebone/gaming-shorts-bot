@@ -102,8 +102,49 @@ def get_fresh_stories(limit: int):
                 "source": parsed.feed.get("title", feed_url),
             })
 
-    # newest first when timestamps are available
-    candidates.sort(key=lambda c: c["published"] or 0, reverse=True)
+    # Score candidates by "hotness" (Outlier-Radar-style): hype words,
+    # tournament-result patterns, and big-brand signals beat raw freshness.
+    # Newer stories still get a small recency bonus, but a juicy story from
+    # 6h ago outranks a dull one from 20min ago.
+    HYPE = {
+        "reveal", "leak", "confirmed", "delayed", "cancelled", "canceled",
+        "record", "world record", "banned", "removed", "nerf", "buff",
+        "free", "giveaway", "exclusive", "update", "patch", "launch", "release",
+        "championship", "grand final", "wins", "defeats", "beats", "upset",
+        "final", "playoffs", "signs", "leaves", "retires", "shutting down",
+        "shuts down", "acquisition", "acquired", "price", "price drop", "unplayable",
+    }
+    BRANDS = {
+        "playstation", "xbox", "nintendo", "pc", "steam", "epic", "nvidia",
+        "amd", "intel", "riot", "valve", "blizzard", "activision", "ea",
+        "ubisoft", "rockstar", "cd projekt", "fromsoftware", "epic games",
+        "twitch", "youtube", "minecraft", "fortnite", "gta", "cod", "elden ring",
+    }
+
+    def _hot_score(c):
+        t = (c["title"] + " " + (c.get("summary") or "")).lower()
+        score = 0
+        for w in HYPE:
+            if w in t:
+                score += 8
+        for w in BRANDS:
+            if w in t:
+                score += 3
+        # recency: up to ~10 bonus points for being under 8h old
+        pub = c["published"]
+        if pub:
+            age_h = (time.time() - time.mktime(pub)) / 3600
+            if age_h < 1:
+                score += 10
+            elif age_h < 4:
+                score += 7
+            elif age_h < 8:
+                score += 4
+        return score
+
+    candidates.sort(key=_hot_score, reverse=True)
+    # tie-break: newest first among equal scores
+    candidates.sort(key=lambda c: _hot_score(c) * 1000 + (c["published"] or 0), reverse=True)
 
     chosen = candidates[:limit]
     for c in chosen:
