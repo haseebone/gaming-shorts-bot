@@ -95,6 +95,16 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python main.py
 
+      - name: Learning-loop report (optional, never fails run)
+        if: always()
+        continue-on-error: true
+        working-directory: scripts
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python retention_report.py || true
+
       - name: Save "already posted" state back to the repo
         # Commits scripts/state/posted_links.json if it changed, so the
         # bot remembers which stories it's used even between separate
@@ -106,6 +116,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           if [ -n "$(git status --porcelain scripts/state)" ]; then
             git add scripts/state
+            if [ -f scripts/reports/retention.md ]; then git add scripts/reports/retention.md; fi
             git commit -m "Update posted-stories state [skip ci]"
             # Robust against race-condition rebase conflicts.
             if git pull --rebase origin main; then
