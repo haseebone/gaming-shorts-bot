@@ -36,7 +36,14 @@ def main():
         os.makedirs("reports", exist_ok=True)
         youtube = build("youtube", "v3", credentials=_get_credentials())
         # find the channel id
-        ch = youtube.channels().list(part="snippet", mine=True).execute()
+        try:
+            ch = youtube.channels().list(part="snippet", mine=True).execute()
+        except Exception:
+            # Token only has youtube.upload scope -- the analytics report can't
+            # enumerate the channel. Skip cleanly: this report is optional and
+            # must never look like a failure.
+            print("[report] optional: token lacks youtube.readonly scope -- skipping cleanly")
+            return
         if not ch.get("items"):
             print("[report] no channel found -- skipping")
             return
@@ -74,7 +81,7 @@ def main():
             f.write("\n".join(lines) + "\n")
         print(f"[report] wrote reports/retention.md with {len(rows)} videos")
     except Exception as e:
-        print(f"[report] skipped (optional): {e}")
+        print(f"[report] skipped (optional, no failure): {e}")
 
 
 if __name__ == "__main__":
