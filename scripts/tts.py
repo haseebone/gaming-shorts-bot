@@ -113,6 +113,11 @@ def _write_estimated_srt(text: str, audio_duration_seconds: float, srt_path: str
             f.write(f"{i + 1}\n")
             f.write(f"{_ms_to_srt_time(start_ms)} --> {_ms_to_srt_time(end_ms)}\n")
             f.write(f"{chunk}\n\n")
+    # Also write a kinetic-lite .ass version for the word-pop caption style.
+    try:
+        _write_kinetic_ass(text, audio_duration_seconds, srt_path.rsplit(".", 1)[0] + ".ass")
+    except Exception as e:
+        print(f"[tts] .ass captions skipped ({e})")
 
 
 def _get_wav_duration(path: str) -> float:
@@ -145,6 +150,10 @@ async def _try_edge_tts(text: str, audio_path: str, srt_path: str):
 
     with open(srt_path, "w", encoding="utf-8") as srt_file:
         srt_file.write(submaker.get_srt())
+    try:
+        _write_kinetic_ass(text, _get_mp3_duration_via_ffprobe(audio_path), srt_path.rsplit(".", 1)[0] + ".ass")
+    except Exception as e:
+        print(f"[tts] .ass captions skipped ({e})")
 
 
 def _try_piper(text: str, audio_path: str, srt_path: str):
